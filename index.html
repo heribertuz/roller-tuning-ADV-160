@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADV 160 Roller Tuning Calculator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🏍️ ADV 160 Roller Tuning Calculator</h1>
+            <p class="subtitle">Kalkulator Setting Roller untuk Honda ADV 160 - Tarikan Responsif & Bertenaga</p>
+        </header>
+
+        <!-- Main Content -->
+        <div class="content-wrapper">
+            <!-- Sidebar Navigation -->
+            <nav class="sidebar">
+                <button class="nav-btn active" data-tab="calculator">
+                    📊 Kalkulator
+                </button>
+                <button class="nav-btn" data-tab="presets">
+                    ⚙️ Preset Setting
+                </button>
+                <button class="nav-btn" data-tab="saved">
+                    💾 Konfigurasi Tersimpan
+                </button>
+                <button class="nav-btn" data-tab="guide">
+                    📖 Panduan
+                </button>
+            </nav>
+
+            <!-- Main Content Area -->
+            <main class="main-content">
+                <!-- TAB 1: CALCULATOR -->
+                <section id="calculator" class="tab-content active">
+                    <div class="card">
+                        <h2>📊 Kalkulator Setting Roller</h2>
+                        
+                        <div class="form-group">
+                            <label for="rollerWeight">Berat Roller (gram)</label>
+                            <input type="number" id="rollerWeight" min="1" max="20" step="0.1" value="6.0" placeholder="Masukkan berat roller">
+                            <small>Standar ADV 160: 5.5-6.5g | Performa: 7-8g | Balap: 8-10g</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="engineCC">Perubahan CC (opsional)</label>
+                            <input type="number" id="engineCC" min="0" max="50" step="1" value="0" placeholder="Masukkan perubahan CC">
+                            <small>Contoh: Boring 160 → 170cc = +10cc</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="rpmLimit">Target RPM Maksimal</label>
+                            <input type="number" id="rpmLimit" min="5000" max="12000" step="100" value="9000" placeholder="Masukkan RPM limit">
+                            <small>ADV 160 standar: 8500 RPM | Modifikasi: 9000-10000 RPM</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="variatorDiameter">Diameter Variator (mm)</label>
+                            <input type="number" id="variatorDiameter" min="50" max="150" step="1" value="102" placeholder="Diameter variator">
+                            <small>Standar: 102mm | Performa: 105-110mm</small>
+                        </div>
+
+                        <button class="btn-calculate" onclick="calculatePerformance()">🚀 Hitung Performa</button>
+                    </div>
+
+                    <!-- Results -->
+                    <div id="resultsContainer" class="card results-hidden">
+                        <h3>📈 Hasil Perhitungan</h3>
+                        
+                        <div class="results-grid">
+                            <div class="result-item">
+                                <span class="result-label">Gear Ratio</span>
+                                <span class="result-value" id="gearRatio">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Akselerasi</span>
+                                <span class="result-value" id="acceleration">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Kecepatan Maksimal</span>
+                                <span class="result-value" id="maxSpeed">-</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Respons Gas</span>
+                                <span class="result-value" id="gasResponse">-</span>
+                            </div>
+                        </div>
+
+                        <div class="recommendation-box">
+                            <h4>💡 Rekomendasi:</h4>
+                            <p id="recommendation">-</p>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button class="btn-save" onclick="saveConfiguration()">💾 Simpan Konfigurasi</button>
+                            <button class="btn-compare" onclick="showCompareModal()">📊 Bandingkan Setting</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: PRESETS -->
+                <section id="presets" class="tab-content">
+                    <div class="card">
+                        <h2>⚙️ Preset Setting Roller</h2>
+                        <p class="section-desc">Pilih preset yang sesuai dengan kebutuhan Anda:</p>
+
+                        <div class="preset-grid">
+                            <div class="preset-card" onclick="applyPreset('standar')">
+                                <h4>🔧 Standar Bawaan</h4>
+                                <p><strong>Roller:</strong> 6.0g</p>
+                                <p><strong>RPM:</strong> 8500</p>
+                                <p><strong>Karakter:</strong> Seimbang</p>
+                                <small>Hemat BBM, nyaman berkendara</small>
+                            </div>
+
+                            <div class="preset-card" onclick="applyPreset('performa')">
+                                <h4>⚡ Performa Standar</h4>
+                                <p><strong>Roller:</strong> 7.5g</p>
+                                <p><strong>RPM:</strong> 9500</p>
+                                <p><strong>Karakter:</strong> Responsif</p>
+                                <small>Akselerasi lebih cepat & bertenaga</small>
+                            </div>
+
+                            <div class="preset-card" onclick="applyPreset('racing')">
+                                <h4>🏁 Racing Agresif</h4>
+                                <p><strong>Roller:</strong> 8.5g</p>
+                                <p><strong>RPM:</strong> 10000</p>
+                                <p><strong>Karakter:</strong> Sangat Agresif</p>
+                                <small>Akselerasi maksimal, konsumsi BBM tinggi</small>
+                            </div>
+
+                            <div class="preset-card" onclick="applyPreset('city')">
+                                <h4>🏙️ Naik Kota</h4>
+                                <p><strong>Roller:</strong> 5.5g</p>
+                                <p><strong>RPM:</strong> 8000</p>
+                                <p><strong>Karakter:</strong> Responsif Ringan</p>
+                                <small>Cocok untuk perjalanan kota pendek</small>
+                            </div>
+
+                            <div class="preset-card" onclick="applyPreset('highway')">
+                                <h4>🛣️ Jarak Jauh</h4>
+                                <p><strong>Roller:</strong> 6.5g</p>
+                                <p><strong>RPM:</strong> 8200</p>
+                                <p><strong>Karakter:</strong> Stabil & Ekonomis</p>
+                                <small>Cocok untuk perjalanan jauh</small>
+                            </div>
+
+                            <div class="preset-card" onclick="applyPreset('custom')">
+                                <h4>🎯 Custom Personal</h4>
+                                <p><strong>Roller:</strong> Bisa diatur</p>
+                                <p><strong>RPM:</strong> Bisa diatur</p>
+                                <p><strong>Karakter:</strong> Sesuai keinginan</p>
+                                <small>Buat setting sesuai preferensi Anda</small>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 3: SAVED CONFIGURATIONS -->
+                <section id="saved" class="tab-content">
+                    <div class="card">
+                        <h2>💾 Konfigurasi Tersimpan</h2>
+                        <div id="savedList" class="saved-list">
+                            <p class="empty-state">Belum ada konfigurasi tersimpan. Hitung performa dan simpan konfigurasi Anda!</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 4: GUIDE -->
+                <section id="guide" class="tab-content">
+                    <div class="card">
+                        <h2>📖 Panduan Lengkap Setting Roller</h2>
+                        
+                        <div class="guide-section">
+                            <h3>1️⃣ Apa itu Roller?</h3>
+                            <p>Roller adalah komponen penting dalam sistem variator (CVT) motor matic. Berat roller mempengaruhi performa motor seperti akselerasi, kecepatan maksimal, dan konsumsi bahan bakar.</p>
+                        </div>
+
+                        <div class="guide-section">
+                            <h3>2️⃣ Panduan Memilih Berat Roller</h3>
+                            <table class="guide-table">
+                                <tr>
+                                    <th>Berat (gram)</th>
+                                    <th>Karakter</th>
+                                    <th>Kegunaan</th>
+                                </tr>
+                                <tr>
+                                    <td>5.0-5.5g</td>
+                                    <td>Sangat Responsif</td>
+                                    <td>Kota, akselerasi maksimal</td>
+                                </tr>
+                                <tr>
+                                    <td>5.5-6.5g</td>
+                                    <td>Seimbang</td>
+                                    <td>Standar pabrik, sehari-hari</td>
+                                </tr>
+                                <tr>
+                                    <td>6.5-7.5g</td>
+                                    <td>Responsif Bertenaga</td>
+                                    <td>Performa, akselerasi bagus</td>
+                                </tr>
+                                <tr>
+                                    <td>7.5-8.5g</td>
+                                    <td>Bertenaga</td>
+                                    <td>Racing, akselerasi agresif</td>
+                                </tr>
+                                <tr>
+                                    <td>8.5-10g</td>
+                                    <td>Sangat Agresif</td>
+                                    <td>Balap, performa ekstrem</td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <div class="guide-section">
+                            <h3>3️⃣ Keuntungan & Kerugian Setting Berbeda</h3>
+                            <div class="pros-cons">
+                                <div class="pros">
+                                    <h4>✅ Roller Ringan (5.0-6.0g)</h4>
+                                    <ul>
+                                        <li>Akselerasi sangat responsif</li>
+                                        <li>Hemat bahan bakar</li>
+                                        <li>Cocok untuk kota</li>
+                                        <li>Tarikan ringan dari RPM rendah</li>
+                                    </ul>
+                                </div>
+                                <div class="cons">
+                                    <h4>❌ Roller Ringan</h4>
+                                    <ul>
+                                        <li>Kecepatan maksimal terbatas</li>
+                                        <li>Kurang bertenaga di RPM tinggi</li>
+                                        <li>Tidak cocok jarak jauh</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="pros-cons">
+                                <div class="pros">
+                                    <h4>✅ Roller Berat (7.5-10g)</h4>
+                                    <ul>
+                                        <li>Akselerasi agresif & bertenaga</li>
+                                        <li>Kecepatan maksimal tinggi</li>
+                                        <li>Tarikan konsisten</li>
+                                        <li>Cocok untuk balap</li>
+                                    </ul>
+                                </div>
+                                <div class="cons">
+                                    <h4>❌ Roller Berat</h4>
+                                    <ul>
+                                        <li>Konsumsi BBM lebih tinggi</li>
+                                        <li>Akselerasi awal lebih berat</li>
+                                        <li>Panas mesin tinggi</li>
+                                        <li>Keausan mesin lebih cepat</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="guide-section">
+                            <h3>4️⃣ Tips & Trik</h3>
+                            <ul class="tips-list">
+                                <li><strong>Gradual Testing:</strong> Ubah roller sedikit demi sedikit untuk merasakan perbedaannya</li>
+                                <li><strong>Kualitas Penting:</strong> Gunakan roller berkualitas tinggi agar tarikan merata</li>
+                                <li><strong>Kombinasi Setting:</strong> Roller + Karburator + Knalpot = Hasil maksimal</li>
+                                <li><strong>Perawatan Rutin:</strong> Bersihkan variator dan ganti oli secara berkala</li>
+                                <li><strong>Test Drive:</strong> Coba di berbagai kondisi jalan sebelum finalisasi</li>
+                                <li><strong>Jangan Overdo:</strong> Roller terlalu berat dapat merusak mesin dalam jangka panjang</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Save Modal -->
+    <div id="saveModal" class="modal hidden">
+        <div class="modal-content">
+            <h3>💾 Simpan Konfigurasi</h3>
+            <input type="text" id="configName" placeholder="Nama konfigurasi (contoh: Setting Harian)" class="form-input">
+            <div class="modal-buttons">
+                <button class="btn-primary" onclick="confirmSave()">Simpan</button>
+                <button class="btn-secondary" onclick="closeModal()">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compare Modal -->
+    <div id="compareModal" class="modal hidden">
+        <div class="modal-content">
+            <h3>📊 Bandingkan Setting</h3>
+            <div id="compareContent" class="compare-content"></div>
+            <button class="btn-secondary" onclick="closeCompareModal()">Tutup</button>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>🏍️ ADV 160 Roller Tuning Calculator v1.0 | Made with ❤️ untuk rider Indonesia</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
